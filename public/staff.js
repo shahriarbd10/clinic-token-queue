@@ -4,7 +4,8 @@ import { sheet, swipe } from "./gestures.js";
 
 let data = null;
 let gotAt = 0; // when the last answer came, so the visit timer runs without waiting for the server
-let busy = false;
+let busy = null; // the action the server is working on
+let pending = null; // one more press made meanwhile
 let holding = false; // a finger is on a row: do not redraw under it
 let later = null;
 
@@ -18,8 +19,12 @@ const WHY = {
 const now = () => data.now + (performance.now() - gotAt);
 
 async function send(body, after) {
-  if (busy) return;
-  busy = true;
+  if (busy) {
+    // A press during a slow answer waits its turn. A second press on Call, or the same press twice, counts once.
+    if ((body.id || body.name) && JSON.stringify(body) !== JSON.stringify(busy)) pending = [body, after];
+    return;
+  }
+  busy = body;
   document.body.classList.add("busy");
   updates.skip();
   try {
@@ -33,8 +38,11 @@ async function send(body, after) {
     alertText(e.message);
     if (e.status === 409) call("/api/staff").then(show, () => {});
   } finally {
-    busy = false;
+    busy = null;
     document.body.classList.remove("busy");
+    const next = pending;
+    pending = null;
+    if (next) send(...next);
   }
 }
 const undo = () => data?.undo && send({ action: "undo", undoAt: data.undo.at }, () => $("ticket").replaceChildren());
@@ -136,7 +144,7 @@ function row(p, inner, gestures) {
     h("span", { class: "swipe-left", "aria-hidden": "true" }, "Remove", icon("trash-2")), box);
   swipe(li, box, gestures, (on) => {
     holding = on;
-    if (!on && later) { const d = later; later = null; setTimeout(() => show(d), 400); }
+    if (!on && later) { const d = later; later = null; setTimeout(() => { if (d.now >= data.now) show(d); }, 400); // never go back to an older queue }
   });
   return li;
 }

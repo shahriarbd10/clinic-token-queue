@@ -7,15 +7,18 @@ export function swipe(row, inner, { left, right }, hold) {
   inner.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" || e.target.closest("button")) return;
     [x0, y0, dx, active, on] = [e.clientX, e.clientY, 0, true, false];
+    hold(true); // from the first touch, so a refresh cannot replace the row under the finger
   });
   inner.addEventListener("pointermove", (e) => {
     if (!active) return;
     dx = e.clientX - x0;
     if (!on) {
       if (Math.abs(dx) < 10) return;
-      if (Math.abs(e.clientY - y0) > Math.abs(dx)) return void (active = false); // this is a scroll
+      if (Math.abs(e.clientY - y0) > Math.abs(dx)) { // this is a scroll
+        active = false;
+        return hold(false);
+      }
       on = true;
-      hold(true);
       inner.setPointerCapture(e.pointerId);
       row.classList.add("swiping");
     }
@@ -27,7 +30,7 @@ export function swipe(row, inner, { left, right }, hold) {
   const end = (e) => {
     if (!active) return;
     active = false;
-    if (!on) return;
+    if (!on) return hold(false);
     const action = e.type === "pointerup" && Math.abs(dx) > FAR ? (dx < 0 ? left : right) : null;
     row.classList.remove("swiping");
     inner.style.transform = action ? `translateX(${dx < 0 ? -110 : 110}%)` : "";
