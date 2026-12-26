@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queue desk</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="staff.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Queue desk</h1>
+    <p class="clock" id="clock"></p>
+    <a href="queue" target="_blank" rel="noopener">Open the public screen</a>
+  </header>
+
+  <p class="alert" id="alert" role="alert" hidden></p>
+
+  <main class="desk">
+    <section class="now" aria-labelledby="now-title">
+      <h2 id="now-title">With the doctor</h2>
+      <div id="now"></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="add-title">
+        <h2 id="add-title">Add a customer</h2>
+        <form id="add" novalidate>
+          <fieldset class="types">
+            <legend class="sr">Booking type</legend>
+            <label><input type="radio" name="type" value="W" checked><span>Walk-in</span></label>
+            <label><input type="radio" name="type" value="A"><span>Appointment</span></label>
+          </fieldset>
+          <label class="field">Name
+            <input name="name" maxlength="40" autocomplete="off" required>
+          </label>
+          <div id="appt" hidden>
+            <label class="field">Appointment time today
+              <input name="time" type="time">
+            </label>
+            <label class="check"><input name="here" type="checkbox"> Already here</label>
+          </div>
+          <button class="primary">Add to queue</button>
+          <p class="form-note" id="add-note" role="status"></p>
+        </form>
+      </section>
+
+      <details class="panel" id="settings-panel">
+        <summary>Queue settings</summary>
+        <form id="settings" novalidate>
+          <label class="field">Minutes for one visit, to start with
+            <input name="visitMinutes" type="number" inputmode="numeric" min="1" max="180">
+          </label>
+          <p class="hint" id="visit-hint"></p>
+          <label class="field">Minutes late before an appointment joins the line
+            <input name="lateMinutes" type="number" inputmode="numeric" min="0" max="60">
+          </label>
+          <label class="field">Appointments in a row before a waiting person is called
+            <input name="maxInRow" type="number" inputmode="numeric" min="1" max="10">
+          </label>
+          <button>Save settings</button>
+        </form>
+      </details>
+
+      <section class="panel demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">Demo data</h2>
+        <p class="hint">All names are made up. Please do not enter real ones: anyone with the link can see this desk. The sample returns after three quiet hours.</p>
+        <div class="buttons">
+          <button id="sample">Load sample</button>
+          <button id="clear">Clear the queue</button>
+        </div>
+      </section>
+    </aside>
+
+    <div class="lists">
+      <div class="undo" id="undo" hidden><span id="undo-label" role="status"></span> <button id="undo-button">Undo</button></div>
+      <section aria-labelledby="waiting-title">
+        <h2 id="waiting-title">Waiting</h2>
+        <div id="waiting"></div>
+      </section>
+      <section aria-labelledby="booked-title">
+        <h2 id="booked-title">Booked, not here yet</h2>
+        <div id="booked"></div>
+      </section>
+      <section aria-labelledby="missed-title" id="missed-section">
+        <h2 id="missed-title">Missed the call</h2>
+        <div id="missed"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

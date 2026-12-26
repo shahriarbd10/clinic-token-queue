@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic queue</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="public.js"></script>
+</head>
+<body class="public">
+  <header class="top">
+    <h1>Clinic queue</h1>
+    <p class="clock" id="clock"></p>
+  </header>
+
+  <p class="alert" id="alert" role="alert" hidden></p>
+
+  <main class="board">
+    <section class="now" aria-labelledby="now-title">
+      <h2 id="now-title">With the doctor now</h2>
+      <p class="big-token" id="current" aria-live="polite">...</p>
+    </section>
+
+    <section class="panel mine" aria-labelledby="mine-title">
+      <h2 id="mine-title">Find your token</h2>
+      <form id="find">
+        <label class="sr" for="token">Your token number</label>
+        <input id="token" name="t" placeholder="W-04" autocomplete="off" autocapitalize="characters" maxlength="8">
+        <button class="primary">Show my wait</button>
+      </form>
+      <div id="mine" aria-live="polite"></div>
+    </section>
+
+    <section class="line" aria-labelledby="line-title">
+      <h2 id="line-title">Waiting, in the expected order</h2>
+      <div id="line"></div>
+    </section>
+
+    <section class="rule" aria-labelledby="rule-title">
+      <h2 id="rule-title">How the queue works</h2>
+      <p id="rule"></p>
+      <p>Waiting times are estimates. Some visits take longer than others.</p>
+    </section>
+  </main>
+</body>
+</html>
