@@ -144,7 +144,8 @@ function row(p, inner, gestures) {
     h("span", { class: "swipe-left", "aria-hidden": "true" }, "Remove", icon("trash-2")), box);
   swipe(li, box, gestures, (on) => {
     holding = on;
-    if (!on && later) { const d = later; later = null; setTimeout(() => { if (d.now >= data.now) show(d); }, 400); // never go back to an older queue }
+    // What waited is drawn now, but never over a newer queue.
+    if (!on && later) { const d = later; later = null; setTimeout(() => { if (d.now >= data.now) show(d); }, 400); }
   });
   return li;
 }
