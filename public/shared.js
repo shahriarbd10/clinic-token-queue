@@ -25,6 +25,9 @@ export function svg(tag, props = {}, ...children) {
 }
 export const icon = (name) => svg("svg", { class: "icon", "aria-hidden": "true" }, svg("use", { href: `icons.svg#${name}` }));
 
+/** A heading with its number, and what an empty list shows. */
+export const counted = (title, n) => [title, n > 0 && h("span", { class: "count" }, n)].filter(Boolean);
+export const nothing = (name, title, text) => h("div", { class: "empty" }, h("span", { class: "empty-icon" }, icon(name)), h("p", {}, h("b", {}, title)), text && h("p", {}, text));
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export const waitText = ({ from, to }) => (from === 0 ? `Up to ${to} min` : `${from} to ${to} min`);
 export const typeChip = (type) => h("span", { class: `chip ${type === "A" ? "chip-a" : "chip-w"}` }, type === "A" ? "Appointment" : "Walk-in");

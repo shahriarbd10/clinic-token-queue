@@ -1,4 +1,4 @@
-import { $, alertText, call, clock, draw, h, icon, MIN, plural, poll, svg, typeChip, waitText } from "./shared.js";
+import { $, alertText, call, clock, counted, draw, h, icon, MIN, nothing, plural, poll, svg, typeChip, waitText } from "./shared.js";
 import { pageFor, qr } from "./qr.js";
 import { sheet, swipe } from "./gestures.js";
 
@@ -128,7 +128,7 @@ function planBar() {
   const ticks = [];
   for (let t = Math.ceil(data.now / (15 * MIN)) * 15 * MIN; at(t) < total - 3; t += step * MIN) if (at(t) * scale > 50) ticks.push(place(h("span", { class: "tick" }, clock(t)), at(t)));
   const inner = h("div", { class: "track-in" }, h("span", { class: "tick tick-now" }, "Now"), ticks,
-    blocks.map((b) => place(h("span", { class: `block block-${b.kind}`, moves: `b-${b.id}` }, b.len * scale > 38 && b.token), b.from, b.len)));
+    blocks.map((b) => place(h("span", { class: `block block-${b.kind}`, moves: `b-${b.id}` }, b.len * scale > 38 ? b.token : b.kind === "now" && b.len * scale > 22 && icon("user-round")), b.from, b.len)));
   inner.style.width = `${total * scale}px`;
   return inner;
 }
@@ -175,7 +175,7 @@ function missedRow(p) {
       button(`back-${p.id}`, "Is back", back(p), { "aria-label": `${p.token} ${p.name} is back` }),
       iconButton(`remove-${p.id}`, "trash-2", `Remove ${p.token} ${p.name}`, remove(p)))], { left: remove(p), right: back(p), word: "Is back" });
 }
-const list = (items, make, empty) => (items.length ? h("ol", { class: "rows" }, items.map(make)) : h("p", { class: "empty" }, empty));
+const list = (items, make, empty) => (items.length ? h("ol", { class: "rows" }, items.map(make)) : empty);
 
 // ---------- drawing ----------
 
@@ -193,22 +193,25 @@ function render(fresh) {
   const focused = document.activeElement?.dataset?.key;
   const scroll = $("plan").scrollLeft;
   $("clock").textContent = clock(data.now);
-  for (const el of document.querySelectorAll(".if-new")) el.replaceChildren("A walk-in now waits ", h("b", {}, waitText(data.ifNew).replace("Up", "up")));
+  for (const el of document.querySelectorAll(".if-new")) el.replaceChildren(icon("clock-3"), h("span", {}, "Current walk-in wait ", h("b", {}, waitText(data.ifNew).replace("Up", "up"))));
   $("now").replaceChildren(...nowPanel().flat().filter(Boolean));
   tick();
   $("plan").replaceChildren(planBar());
   $("plan").scrollLeft = scroll;
-  $("waiting-title").textContent = `Waiting: ${data.waiting.length}`;
-  $("waiting").replaceChildren(list(data.waiting, waitingRow, "Nobody is waiting. Give the first serial to start."));
-  $("booked").replaceChildren(list(data.booked, bookedRow, "No more appointments today."));
+  $("waiting-title").replaceChildren(...counted("Waiting", data.waiting.length));
+  $("waiting").replaceChildren(list(data.waiting, waitingRow, nothing("user-round", "Nobody is waiting", "Give the first serial to start.")));
+  $("booked-title").replaceChildren(...counted("Booked, not here yet", data.booked.length));
+  $("booked").replaceChildren(list(data.booked, bookedRow, nothing("calendar-clock", "No more appointments today")));
   $("missed-section").hidden = !data.missed.length;
+  $("missed-title").replaceChildren(...counted("Missed the call", data.missed.length));
   $("missed").replaceChildren(list(data.missed, missedRow, ""));
   const { minutes, learned, count } = data.visit;
   $("visit-hint").textContent = learned
-    ? `Now using ${Math.round(minutes * 10) / 10} min, the average of the last ${count} visits.`
-    : `Used until 3 visits are measured. So far: ${count}.`;
+    ? `Now using ${Math.round(minutes * 10) / 10} min, the average of the last ${count} visits`
+    : `Used until 3 visits are measured, ${count} so far`;
   const { maxInRow, lateMinutes } = data.settings;
-  $("rule-now").textContent = `${plural(maxInRow, "appointment", "appointments")} in a row, then 1 waiting person. ${lateMinutes ? `Up to ${lateMinutes} min late is fine.` : "Late means the normal line."}`;
+  const fact = (name, value) => h("span", { class: "fact" }, `${name} `, h("b", {}, value));
+  $("rule-now").replaceChildren(fact("Order", `${plural(maxInRow, "appointment", "appointments")}, then 1 waiting person`), fact("Late limit", lateMinutes ? `${lateMinutes} min` : "none"));
   if (!$("settings").contains(document.activeElement))
     for (const [k, v] of Object.entries(data.settings)) $("settings").elements[k].value = v;
   if (focused) document.querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });

@@ -14,6 +14,7 @@
 <body class="staff">
   <header class="top">
     <a class="brand" href="/" aria-label="Serial, clinic desk"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="icon.svg#mark"></use></svg><span>Serial</span></a>
+    <p class="place">Clinic desk</p>
     <p class="clock" id="clock"></p>
     <p class="if-new"></p>
     <a class="button" href="queue" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="icons.svg#monitor"></use></svg><span>Customer screen</span></a>
@@ -36,7 +37,7 @@
         <div class="scroll" id="booked"></div>
       </section>
       <section aria-labelledby="missed-title" id="missed-section">
-        <div class="head"><h2 id="missed-title">Missed the call</h2><p class="hint">Next if back, one time only</p></div>
+        <div class="head"><h2 id="missed-title">Missed the call</h2><p class="hint">Next if back, once only</p></div>
         <div class="scroll" id="missed"></div>
       </section>
     </div>
@@ -73,25 +74,26 @@
 
   <footer class="foot">
     <details id="settings-panel">
-      <summary>Queue rule<span id="rule-now"></span></summary>
+      <summary><svg class="icon" aria-hidden="true"><use href="icons.svg#settings-2"></use></svg><b>Queue rule</b><span id="rule-now"></span></summary>
       <form id="settings" novalidate>
-        <label class="field">Appointments in a row before a waiting person is called
+        <h2>Queue rule</h2>
+        <p class="hint">These numbers decide who is called next.</p>
+        <label class="set"><span>Appointments in a row<small>Then one waiting person is called</small></span>
           <input name="maxInRow" type="number" inputmode="numeric" min="1" max="10">
         </label>
-        <label class="field">Minutes late before an appointment joins the line
-          <input name="lateMinutes" type="number" inputmode="numeric" min="0" max="60">
+        <label class="set"><span>Late limit<small>Later arrivals join the normal line</small></span>
+          <span class="unit"><input name="lateMinutes" type="number" inputmode="numeric" min="0" max="60">min</span>
         </label>
-        <label class="field">Minutes for one visit, to start with
-          <input name="visitMinutes" type="number" inputmode="numeric" min="1" max="180">
+        <label class="set"><span>Time for one visit<small id="visit-hint"></small></span>
+          <span class="unit"><input name="visitMinutes" type="number" inputmode="numeric" min="1" max="180">min</span>
         </label>
-        <p class="hint" id="visit-hint"></p>
-        <button class="primary">Save the rule</button>
+        <button class="primary">Save changes</button>
       </form>
     </details>
     <section class="demo" aria-label="Demo data">
-      <p class="hint">Demo. Anyone with the link can see it, so please use made-up names only.</p>
-      <button id="sample">Load the sample</button>
-      <button id="clear">Clear the queue</button>
+      <p class="hint"><span class="tag">Shared demo</span><span class="open">Anyone with the link can see it.</span> Use fictional names only.</p>
+      <button id="sample"><svg class="icon" aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg>Load the sample</button>
+      <button id="clear"><svg class="icon" aria-hidden="true"><use href="icons.svg#trash-2"></use></svg>Clear the queue</button>
     </section>
   </footer>
 

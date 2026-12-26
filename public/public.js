@@ -1,4 +1,4 @@
-import { $, clock, draw, h, icon, plural, poll, typeChip, waitText } from "./shared.js";
+import { $, clock, counted, draw, h, icon, nothing, plural, poll, typeChip, waitText } from "./shared.js";
 import { pageFor, qr } from "./qr.js";
 
 let data = null;
@@ -84,8 +84,8 @@ function render(fresh) {
     if (key !== last) { $("mine").replaceChildren(pass()); last = key; }
   }
   $("find").hidden = Boolean(mine) && !changing;
-  $("line-title").textContent = data.waiting.length ? `Waiting: ${data.waiting.length}` : "Waiting";
-  $("line").replaceChildren(data.waiting.length ? h("ol", { class: "rows" }, data.waiting.map(lineRow)) : h("p", { class: "empty" }, "Nobody is waiting."));
+  $("line-title").replaceChildren(...counted("Waiting", data.waiting.length));
+  $("line").replaceChildren(data.waiting.length ? h("ol", { class: "rows" }, data.waiting.map(lineRow)) : nothing("user-round", "Nobody is waiting"));
   more();
   $("rule").textContent = `Appointments go first when their time comes. After ${plural(data.maxInRow, "appointment", "appointments")} in a row, one waiting person is called. An appointment more than ${plural(data.lateMinutes, "minute", "minutes")} late joins the normal line. Times are estimates, because some visits take longer.`;
   const turn = Boolean(mine) && data.current === mine;
