@@ -129,6 +129,14 @@ test("an appointment still to come is counted, an overdue one is not", () => {
   assert.deepEqual(forecast(s, at(6)).map((x) => x.id), ["W-01", "W-02"]);
 });
 
+test("the wait for one more walk-in is the wait that walk-in then gets", () => {
+  const s = play([walk(0), walk(0), appt(0, "10:05"), [0, "call"]]);
+  const before = staffView(s, at(4)).ifNew;
+  const after = staffView(play([walk(4)], s), at(4)).waiting.at(-1);
+  assert.equal(after.token, "W-03");
+  assert.deepEqual(before, after.wait);
+});
+
 test("the public view has tokens and no names", () => {
   const s = sampleState(T);
   const text = JSON.stringify(publicView(s, T));

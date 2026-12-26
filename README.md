@@ -1,11 +1,17 @@
-# Clinic token queue
+# Serial: a clinic token queue
 
-A small web app for a clinic with one doctor. Staff add walk-ins and appointments, see one queue and call the next
+"Serial" is what people in Bangladesh call their number in a doctor's queue. This is a small web app for a clinic with one doctor. Staff add walk-ins and appointments, see one queue and call the next
 person. Customers look up their token on their own phone and see their place and an estimated wait. A salon can use it
 the same way.
 
-- **Staff desk** (`/`): names, tokens, booking types, waiting times, Call next
-- **Public screen** (`/queue`): token numbers only, never names. A customer can open `/queue?t=W-04` for their own place
+- **Staff desk** (`/`): who is with the doctor, who is next and why, the next hour as a timeline, everyone's wait, and the
+  answer to "how long if I come now?"
+- **Waiting-room screen** (`/queue`): token numbers only, never names. Large enough to read from a chair.
+- **The customer's phone** (`/queue?t=W-04`): their own ticket with their place and time. Staff show a QR code when they
+  give a serial, so nobody has to install anything or type an address.
+
+**Fast hands:** `N` calls the next person, `W` adds a walk-in, `A` adds an appointment, `U` undoes. On a phone, swipe a
+row left to remove or right to mark as arrived. Every gesture also has a visible button, and every action can be undone.
 
 All sample names are made up.
 
@@ -42,9 +48,11 @@ it is the line's turn. A walk-in can be passed by two appointments, but not by a
 | Shared storage; a save fails if another screen saved first | `lib/store.js` |
 | API for staff and for the public screen | `api/staff.js`, `api/public.js` |
 | Screens, plain HTML, CSS and JavaScript | `public/` |
-| Tests | `test/queue.test.js` |
+| Tests | `test/` |
 
-There are no packages to install. The screens ask the server for changes every five seconds.
+There are no packages to install and nothing loads from other sites. The screens ask the server for changes every four
+seconds. When people move in the line their tokens travel to the new place (View Transitions, only where the browser has
+it and the user has not asked for less motion).
 
 ## Run and test
 
@@ -65,4 +73,8 @@ Import the repository, then connect a Redis database (Upstash) under Storage. Ve
 - A daily record and reports. The demo keeps today only, and loads its sample again after three quiet hours.
 - A message to the customer's phone when their turn is near.
 
-The font is Atkinson Hyperlegible by the Braille Institute (SIL Open Font License, `public/fonts/OFL.txt`).
+## Third-party parts, all inside this repository
+
+- Font: IBM Plex Sans (SIL Open Font License, `public/fonts/OFL.txt`)
+- Icons: Lucide (ISC License)
+- QR code: qrcode-generator by Kazuhiko Arase (MIT License, `public/vendor/qrcode.js`)

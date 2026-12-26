@@ -1,6 +1,7 @@
 const dhaka = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
 export const clock = (ms) => dhaka.format(ms);
 export const $ = (id) => document.getElementById(id);
+export const MIN = 60_000;
 
 /** Builds an element. Text always goes in as text, never as HTML. */
 export function h(tag, props = {}, ...children) {
@@ -8,11 +9,21 @@ export function h(tag, props = {}, ...children) {
   for (const [k, v] of Object.entries(props)) {
     if (v === undefined || v === null || v === false) continue;
     if (k === "onclick") el.addEventListener("click", v);
+    else if (k === "moves") el.style.viewTransitionName = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
   el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
   return el;
 }
+
+const SVG = "http://www.w3.org/2000/svg";
+export function svg(tag, props = {}, ...children) {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(props)) el.setAttribute(k, v);
+  el.append(...children);
+  return el;
+}
+export const icon = (name) => svg("svg", { class: "icon", "aria-hidden": "true" }, svg("use", { href: `icons.svg#${name}` }));
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export const waitText = ({ from, to }) => (from === 0 ? `Up to ${to} min` : `${from} to ${to} min`);
@@ -30,7 +41,30 @@ export function alertText(text) {
   $("alert").hidden = !text;
 }
 
-/** Asks the server every five seconds while the page is open and visible. */
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+/** Draws the page. When people have moved, their tokens travel to the new place (where the browser can do it). */
+export async function draw(render, moved) {
+  if (!moved || !document.startViewTransition || still.matches || document.hidden) return render();
+  const t = (moving = document.startViewTransition(render));
+  t.finished.catch(() => {}).finally(() => { if (moving === t) moving = null; });
+  t.ready.catch(() => {});
+  await t.updateCallbackDone;
+}
+// A moving row cannot be pressed. So a press ends the movement at once and goes to what is under the finger.
+let moving = null;
+const CONTROL = "button, a, summary, input, label";
+let pressed = false;
+document.addEventListener("pointerdown", (e) => {
+  pressed = Boolean(moving) && !e.target.closest(CONTROL);
+  if (pressed) moving.skipTransition();
+}, true);
+document.addEventListener("click", (e) => {
+  if (!pressed) return;
+  pressed = false;
+  if (!e.target.closest(CONTROL)) document.elementFromPoint(e.clientX, e.clientY)?.closest(CONTROL)?.click();
+}, true);
+
+/** Asks the server every four seconds while the page is open and visible. */
 export function poll(path, show) {
   let failed = false;
   let turn = 0;
@@ -48,7 +82,7 @@ export function poll(path, show) {
       alertText("No connection to the queue. Trying again. What you see may be old.");
     }
   }
-  setInterval(() => document.hidden || tick(), 5000);
+  setInterval(() => document.hidden || tick(), 4000);
   document.addEventListener("visibilitychange", () => document.hidden || tick());
   tick();
   return { skip: () => { turn++; } };

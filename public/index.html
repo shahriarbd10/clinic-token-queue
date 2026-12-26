@@ -2,80 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Queue desk</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f5f4">
   <meta name="robots" content="noindex">
+  <title>Serial: clinic desk</title>
   <link rel="icon" href="icon.svg">
+  <link rel="preload" href="fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="staff.js"></script>
 </head>
-<body>
+<body class="staff">
   <header class="top">
-    <h1>Queue desk</h1>
+    <a class="brand" href="/" aria-label="Serial, clinic desk"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="icon.svg#mark"></use></svg><span>Serial</span></a>
     <p class="clock" id="clock"></p>
-    <a href="queue" target="_blank" rel="noopener">Open the public screen</a>
+    <p class="if-new"></p>
+    <a class="button" href="queue" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="icons.svg#monitor"></use></svg><span>Customer screen</span></a>
   </header>
 
   <p class="alert" id="alert" role="alert" hidden></p>
 
-  <main class="desk">
-    <section class="now" aria-labelledby="now-title">
-      <h2 id="now-title">With the doctor</h2>
-      <div id="now"></div>
+  <main class="desk" id="desk">
+    <section class="stage" aria-label="With the doctor"><div id="now"></div></section>
+
+    <section class="plan" aria-labelledby="plan-title">
+      <div class="head"><h2 id="plan-title">The next hour</h2><p class="key"><span class="dot dot-a"></span>Appointment <span class="dot dot-w"></span>Walk-in <span class="dot dot-b"></span>Booked, not here</p></div>
+      <div class="track" id="plan" tabindex="0" role="img" aria-label="Expected order over time. The list below has the same information."></div>
     </section>
 
-    <aside class="side">
-      <section class="panel" aria-labelledby="add-title">
-        <h2 id="add-title">Add a customer</h2>
-        <form id="add" novalidate>
-          <fieldset class="types">
-            <legend class="sr">Booking type</legend>
-            <label><input type="radio" name="type" value="W" checked><span>Walk-in</span></label>
-            <label><input type="radio" name="type" value="A"><span>Appointment</span></label>
-          </fieldset>
-          <label class="field">Name
-            <input name="name" maxlength="40" autocomplete="off" required>
-          </label>
-          <div id="appt" hidden>
-            <label class="field">Appointment time today
-              <input name="time" type="time">
-            </label>
-            <label class="check"><input name="here" type="checkbox"> Already here</label>
-          </div>
-          <button class="primary">Add to queue</button>
-          <p class="form-note" id="add-note" role="status"></p>
-        </form>
-      </section>
-
-      <details class="panel" id="settings-panel">
-        <summary>Queue settings</summary>
-        <form id="settings" novalidate>
-          <label class="field">Minutes for one visit, to start with
-            <input name="visitMinutes" type="number" inputmode="numeric" min="1" max="180">
-          </label>
-          <p class="hint" id="visit-hint"></p>
-          <label class="field">Minutes late before an appointment joins the line
-            <input name="lateMinutes" type="number" inputmode="numeric" min="0" max="60">
-          </label>
-          <label class="field">Appointments in a row before a waiting person is called
-            <input name="maxInRow" type="number" inputmode="numeric" min="1" max="10">
-          </label>
-          <button>Save settings</button>
-        </form>
-      </details>
-
-      <section class="panel demo" aria-labelledby="demo-title">
-        <h2 id="demo-title">Demo data</h2>
-        <p class="hint">All names are made up. Please do not enter real ones: anyone with the link can see this desk. The sample returns after three quiet hours.</p>
-        <div class="buttons">
-          <button id="sample">Load sample</button>
-          <button id="clear">Clear the queue</button>
-        </div>
-      </section>
-    </aside>
-
     <div class="lists">
-      <div class="undo" id="undo" hidden><span id="undo-label" role="status"></span> <button id="undo-button">Undo</button></div>
       <section aria-labelledby="waiting-title">
         <h2 id="waiting-title">Waiting</h2>
         <div id="waiting"></div>
@@ -89,6 +43,60 @@
         <div id="missed"></div>
       </section>
     </div>
+
+    <aside class="side">
+      <section class="panel add" id="add-panel" aria-labelledby="add-title">
+        <div class="grip" id="grip" aria-hidden="true"></div>
+        <h2 id="add-title">Add a customer</h2>
+        <p class="if-new hint"></p>
+        <form id="add" novalidate>
+          <fieldset class="types">
+            <legend class="sr">Booking type</legend>
+            <label><input type="radio" name="type" value="W" checked><span>Walk-in</span></label>
+            <label><input type="radio" name="type" value="A"><span>Appointment</span></label>
+          </fieldset>
+          <label class="field">Name
+            <input name="name" maxlength="40" autocomplete="off" enterkeyhint="done" required>
+          </label>
+          <div id="appt" hidden>
+            <label class="field">Time today
+              <input name="time" type="time">
+            </label>
+            <div class="slots" id="slots" role="group" aria-label="Quick times"></div>
+            <label class="check"><input name="here" type="checkbox"> Already here</label>
+          </div>
+          <button class="primary">Give a serial</button>
+        </form>
+        <div id="ticket" role="status"></div>
+      </section>
+
+      <details class="panel" id="settings-panel">
+        <summary>Queue rule</summary>
+        <form id="settings" novalidate>
+          <label class="field">Appointments in a row before a waiting person is called
+            <input name="maxInRow" type="number" inputmode="numeric" min="1" max="10">
+          </label>
+          <label class="field">Minutes late before an appointment joins the line
+            <input name="lateMinutes" type="number" inputmode="numeric" min="0" max="60">
+          </label>
+          <label class="field">Minutes for one visit, to start with
+            <input name="visitMinutes" type="number" inputmode="numeric" min="1" max="180">
+          </label>
+          <p class="hint" id="visit-hint"></p>
+          <button>Save the rule</button>
+        </form>
+      </details>
+
+      <section class="demo" aria-label="Demo data">
+        <p class="hint">This is a demo and all names are made up. Please do not enter real ones: anyone with the link can see this desk. The sample returns after three quiet hours.</p>
+        <button id="sample">Load the sample</button>
+        <button id="clear">Clear the queue</button>
+      </section>
+    </aside>
   </main>
+
+  <div class="shade" id="shade" hidden></div>
+  <button class="fab" id="open-add" aria-label="Add a customer"><svg class="icon" aria-hidden="true"><use href="icons.svg#plus"></use></svg></button>
+  <div class="toast" id="undo" hidden><span id="undo-label" role="status"></span><button id="undo-button">Undo</button></div>
 </body>
 </html>

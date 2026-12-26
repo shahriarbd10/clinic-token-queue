@@ -2,46 +2,59 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clinic queue</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a3328">
   <meta name="robots" content="noindex">
+  <title>Serial: clinic queue</title>
   <link rel="icon" href="icon.svg">
+  <link rel="preload" href="fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="public.js"></script>
 </head>
 <body class="public">
-  <header class="top">
-    <h1>Clinic queue</h1>
-    <p class="clock" id="clock"></p>
-  </header>
-
   <p class="alert" id="alert" role="alert" hidden></p>
-
   <main class="board">
-    <section class="now" aria-labelledby="now-title">
-      <h2 id="now-title">With the doctor now</h2>
-      <p class="big-token" id="current" aria-live="polite">...</p>
+    <section class="hall" aria-labelledby="now-title">
+      <header class="hall-top">
+        <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="icon.svg#mark"></use></svg><span>Serial</span></span>
+        <p class="clock" id="clock"></p>
+        <button class="ghost" id="full" aria-label="Full screen" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#maximize"></use></svg></button>
+      </header>
+      <div class="hall-now">
+        <h1 id="now-title">With the doctor now</h1>
+        <p class="big-token" id="current" aria-live="polite"></p>
+      </div>
+      <p class="hall-next" id="hall-next"></p>
     </section>
 
-    <section class="panel mine" aria-labelledby="mine-title">
-      <h2 id="mine-title">Find your token</h2>
-      <form id="find">
-        <label class="sr" for="token">Your token number</label>
-        <input id="token" name="t" placeholder="W-04" autocomplete="off" autocapitalize="characters" maxlength="8">
-        <button class="primary">Show my wait</button>
-      </form>
+    <section class="mine" aria-label="Your serial">
       <div id="mine" aria-live="polite"></div>
+      <form id="find">
+        <h2 id="find-title">Find your serial</h2>
+        <fieldset class="types">
+          <legend class="sr">Your booking type</legend>
+          <label><input type="radio" name="type" value="W" checked><span>Walk-in, W</span></label>
+          <label><input type="radio" name="type" value="A"><span>Appointment, A</span></label>
+        </fieldset>
+        <div class="find-row">
+          <label class="sr" for="token">Your number</label>
+          <input id="token" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Your number, for example 4">
+          <button class="primary">Show my wait</button>
+        </div>
+      </form>
     </section>
 
     <section class="line" aria-labelledby="line-title">
-      <h2 id="line-title">Waiting, in the expected order</h2>
+      <h2 id="line-title">Waiting</h2>
       <div id="line"></div>
     </section>
 
     <section class="rule" aria-labelledby="rule-title">
-      <h2 id="rule-title">How the queue works</h2>
-      <p id="rule"></p>
-      <p>Waiting times are estimates. Some visits take longer than others.</p>
+      <div>
+        <h2 id="rule-title">Why can my place move?</h2>
+        <p id="rule"></p>
+      </div>
+      <div class="scan" id="scan"></div>
     </section>
   </main>
 </body>
