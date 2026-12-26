@@ -5,7 +5,7 @@ person. Customers look up their token on their own phone and see their place and
 the same way.
 
 - **Staff desk** (`/`): who is with the doctor, who is next and why, the next hour as a timeline, everyone's wait, and the
-  answer to "how long if I come now?"
+  answer to "how long if I come now?" On a computer all of it is on one screen, and only the lists scroll.
 - **Waiting-room screen** (`/queue`): token numbers only, never names. Large enough to read from a chair.
 - **The customer's phone** (`/queue?t=W-04`): their own ticket with their place and time. Staff show a QR code when they
   give a serial, so nobody has to install anything or type an address.

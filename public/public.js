@@ -59,6 +59,15 @@ function lineRow(p) {
     h("span", { class: "token", moves: `t-${p.token}` }, p.token), typeChip(p.type), h("span", { class: "wait" }, waitText(p.wait)));
 }
 
+/** The wall screen cannot be scrolled by the people who read it, so it says how many are below. */
+function more() {
+  const end = $("line").getBoundingClientRect().bottom + 4;
+  const n = [...document.querySelectorAll("#line .row")].filter((r) => r.getBoundingClientRect().bottom > end).length;
+  $("line-more").textContent = n ? `${n} more below` : "";
+}
+$("line").addEventListener("scroll", more, { passive: true });
+addEventListener("resize", more);
+
 let last = "";
 function render(fresh) {
   const seen = data !== null, wasTurn = data?.current === mine;
@@ -77,6 +86,7 @@ function render(fresh) {
   $("find").hidden = Boolean(mine) && !changing;
   $("line-title").textContent = data.waiting.length ? `Waiting: ${data.waiting.length}` : "Waiting";
   $("line").replaceChildren(data.waiting.length ? h("ol", { class: "rows" }, data.waiting.map(lineRow)) : h("p", { class: "empty" }, "Nobody is waiting."));
+  more();
   $("rule").textContent = `Appointments go first when their time comes. After ${plural(data.maxInRow, "appointment", "appointments")} in a row, one waiting person is called. An appointment more than ${plural(data.lateMinutes, "minute", "minutes")} late joins the normal line. Times are estimates, because some visits take longer.`;
   const turn = Boolean(mine) && data.current === mine;
   document.title = turn ? `Your turn: ${mine}` : "Serial: clinic queue";

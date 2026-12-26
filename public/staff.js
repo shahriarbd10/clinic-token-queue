@@ -68,7 +68,7 @@ function ring() {
     svg("svg", { viewBox: "0 0 120 120", "aria-hidden": "true" },
       svg("circle", { cx: 60, cy: 60, r: R, class: "ring-base" }),
       svg("circle", { cx: 60, cy: 60, r: R, class: "ring-go", "stroke-dasharray": ROUND, transform: "rotate(-90 60 60)" })),
-    h("p", {}, h("strong", { id: "ring-time" }), h("span", {}, `of about ${Math.round(data.visit.minutes)} min`)));
+    h("p", {}, h("strong", { id: "ring-time" }), h("span", {}, `of about ${Math.round(data.visit.minutes)}\u00a0min`)));
 }
 function tick() {
   if (!data?.current || !$("ring")) return;
@@ -93,7 +93,9 @@ function nowPanel() {
             h("p", { class: "label" }, "With the doctor"),
             h("p", { class: "big-token", moves: `t-${c.id}` }, c.token),
             h("p", { class: "who-name" }, c.name),
-            h("p", { class: "who-more" }, c.type === "A" ? `Appointment ${clock(c.apptAt)}` : "Walk-in", `, called at ${clock(c.calledAt)}`))
+            c.missedOnce
+              ? h("p", { class: "who-more second" }, "Second call. If not here now, the serial is closed.")
+              : h("p", { class: "who-more" }, c.type === "A" ? `Appointment ${clock(c.apptAt)}` : "Walk-in", `, called at ${clock(c.calledAt)}`))
         : h("div", { class: "who" }, h("p", { class: "label" }, "With the doctor"), h("p", { class: "nobody" }, "The doctor is free")),
       c && ring()),
     h("div", { class: "next" },
@@ -106,7 +108,6 @@ function nowPanel() {
         main,
         c && button("nothere", n ? "Not here, call next" : "Not here", act("notHere")),
         c && n && button("finish", "Finish only", act("finish")))),
-    c?.missedOnce && h("p", { class: "second" }, `Second call for ${c.token}. If the customer is not here now, the serial is closed.`),
   ];
 }
 
@@ -121,12 +122,13 @@ function planBar() {
   for (const p of data.waiting) blocks.push({ id: p.id, token: p.token, from: at(p.startsAt), len, kind: p.type === "A" ? "a" : "w" });
   for (const p of data.booked) if (p.startsAt) blocks.push({ id: p.id, token: p.token, from: at(p.startsAt), len, kind: "b" });
   const total = Math.max(60, ...blocks.map((b) => b.from + b.len)) + 2;
-  const scale = Math.max(7.4, ($("plan").clientWidth - 2) / total);
+  const scale = Math.max(50 / len, ($("plan").clientWidth - 2) / total); // a visit is at least wide enough for its token
+  const step = [15, 30, 60, 120, 240].find((m) => m * scale >= 50) ?? 480;
   const place = (el, from, width) => { el.style.left = `${from * scale}px`; if (width) el.style.width = `${width * scale - 3}px`; return el; };
   const ticks = [];
-  for (let t = Math.ceil(data.now / (15 * MIN)) * 15 * MIN; at(t) < total - 3; t += 15 * MIN) if (at(t) * scale > 50) ticks.push(place(h("span", { class: "tick" }, clock(t)), at(t)));
+  for (let t = Math.ceil(data.now / (15 * MIN)) * 15 * MIN; at(t) < total - 3; t += step * MIN) if (at(t) * scale > 50) ticks.push(place(h("span", { class: "tick" }, clock(t)), at(t)));
   const inner = h("div", { class: "track-in" }, h("span", { class: "tick tick-now" }, "Now"), ticks,
-    blocks.map((b) => place(h("span", { class: `block block-${b.kind}`, moves: `b-${b.id}` }, b.token), b.from, b.len)));
+    blocks.map((b) => place(h("span", { class: `block block-${b.kind}`, moves: `b-${b.id}` }, b.len * scale > 38 && b.token), b.from, b.len)));
   inner.style.width = `${total * scale}px`;
   return inner;
 }
@@ -149,26 +151,26 @@ function row(p, inner, gestures) {
   });
   return li;
 }
-const person = (p, more, note) => h("div", { class: "row-main" }, h("p", { class: "name" }, p.name), h("p", { class: "more" }, typeChip(p.type), h("span", {}, more), note && h("span", { class: "note" }, note)));
+const person = (p, chip, more, note) => h("div", { class: "row-main" }, h("p", { class: "name" }, p.name), h("p", { class: "more" }, chip && typeChip(p.type), more && h("span", {}, more), note && h("span", { class: "note" }, note)));
 const token = (p) => h("span", { class: "token", moves: `t-${p.id}` }, p.token);
 
 function waitingRow(p) {
   const more = p.type === "A" ? `Booked ${clock(p.apptAt)}, came ${clock(p.arrivedAt)}` : `Came ${clock(p.arrivedAt)}`;
   const note = p.back ? "Came back after a missed call" : p.late ? "Late, so in the normal line" : null;
-  const before = [p.ahead ? `${plural(p.ahead, "person", "people")} before` : "Next", p.bookedAhead && plural(p.bookedAhead, "booking may come first", "bookings may come first")].filter(Boolean).join(", ");
-  return row(p, [token(p), person(p, more, note),
-    h("div", { class: "row-wait" }, h("p", { class: "wait" }, waitText(p.wait)), h("p", { class: "more" }, before)),
+  const before = [p.ahead ? `${plural(p.ahead, "person", "people")} before` : "Next", p.bookedAhead > 0 && h("span", { class: "maybe" }, `, maybe ${plural(p.bookedAhead, "booking", "bookings")}`)];
+  return row(p, [token(p), person(p, true, more, note),
+    h("div", { class: "row-wait" }, h("p", { class: "wait" }, waitText(p.wait)), h("p", { class: "before" }, before)),
     h("div", { class: "row-act" }, iconButton(`remove-${p.id}`, "trash-2", `Remove ${p.token} ${p.name}`, remove(p)))], { left: remove(p) });
 }
 function bookedRow(p) {
   const late = Math.floor((data.now - p.apptAt) / MIN);
-  return row(p, [token(p), person(p, `Booked ${clock(p.apptAt)}`, p.overdue && (late < 1 ? "Due now" : `${late} min late`)),
+  return row(p, [token(p), person(p, false, `Booked ${clock(p.apptAt)}`, p.overdue && (late < 1 ? "Due now" : `${late} min late`)),
     h("div", { class: "row-act" },
-      button(`arrive-${p.id}`, "Has arrived", arrive(p), { "aria-label": `${p.token} ${p.name} has arrived` }),
-      iconButton(`remove-${p.id}`, "trash-2", `Remove ${p.token} ${p.name}`, remove(p)))], { left: remove(p), right: arrive(p), word: "Has arrived" });
+      button(`arrive-${p.id}`, "Arrived", arrive(p), { "aria-label": `${p.token} ${p.name} has arrived` }),
+      iconButton(`remove-${p.id}`, "trash-2", `Remove ${p.token} ${p.name}`, remove(p)))], { left: remove(p), right: arrive(p), word: "Arrived" });
 }
 function missedRow(p) {
-  return row(p, [token(p), person(p, "Goes next if back, one time only"),
+  return row(p, [token(p), person(p, true),
     h("div", { class: "row-act" },
       button(`back-${p.id}`, "Is back", back(p), { "aria-label": `${p.token} ${p.name} is back` }),
       iconButton(`remove-${p.id}`, "trash-2", `Remove ${p.token} ${p.name}`, remove(p)))], { left: remove(p), right: back(p), word: "Is back" });
@@ -205,6 +207,8 @@ function render(fresh) {
   $("visit-hint").textContent = learned
     ? `Now using ${Math.round(minutes * 10) / 10} min, the average of the last ${count} visits.`
     : `Used until 3 visits are measured. So far: ${count}.`;
+  const { maxInRow, lateMinutes } = data.settings;
+  $("rule-now").textContent = `${plural(maxInRow, "appointment", "appointments")} in a row, then 1 waiting person. ${lateMinutes ? `Up to ${lateMinutes} min late is fine.` : "Late means the normal line."}`;
   if (!$("settings").contains(document.activeElement))
     for (const [k, v] of Object.entries(data.settings)) $("settings").elements[k].value = v;
   if (focused) document.querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });
@@ -221,7 +225,7 @@ function openAdd(type) {
   if (narrow.matches) {
     document.body.classList.add("sheet");
     $("shade").hidden = false;
-    for (const el of document.querySelectorAll(".stage, .plan, .lists, .top")) el.inert = true;
+    for (const el of document.querySelectorAll(".top, .stage, .work, .arrivals, .foot")) el.inert = true;
   }
   form.elements.name.focus();
 }
@@ -243,7 +247,8 @@ function slots() {
     return h("button", { type: "button", onclick: () => { form.elements.time.value = t; } }, t);
   }));
 }
-form.addEventListener("change", () => {
+form.addEventListener("change", (e) => {
+  if (e.target.name === "type") $("ticket").replaceChildren(); // on to the next customer
   const appt = form.elements.type.value === "A";
   if (appt && $("appt").hidden) slots();
   $("appt").hidden = !appt;
@@ -272,7 +277,10 @@ form.addEventListener("submit", (e) => {
     name.value = "";
     time.value = "";
     here.checked = false;
-    if (!narrow.matches) name.focus();
+    if (!narrow.matches) {
+      name.focus({ preventScroll: true });
+      $("ticket").scrollIntoView({ block: "nearest" });
+    }
     else document.activeElement?.blur();
   });
 });
@@ -281,13 +289,18 @@ $("settings").addEventListener("submit", (e) => {
   e.preventDefault();
   send({ action: "settings", ...Object.fromEntries(new FormData(e.target)) }, () => e.target.querySelector("button").focus());
 });
+const rule = $("settings-panel");
+document.addEventListener("pointerdown", (e) => { if (!narrow.matches && !rule.contains(e.target)) rule.open = false; });
 $("undo-button").addEventListener("click", undo);
 $("sample").addEventListener("click", () => send({ action: "sample" }));
 $("clear").addEventListener("click", () => send({ action: "clear" }));
 
 // Keyboard for a busy desk: N next, W walk-in, A appointment, U undo
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") return closeAdd();
+  if (e.key === "Escape") {
+    if (rule.open) { rule.open = false; rule.querySelector("summary").focus(); }
+    return closeAdd();
+  }
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest("input, select, textarea")) return;
   const run = { n: () => document.querySelector("[data-key=call]")?.click(), w: () => openAdd("W"), a: () => openAdd("A"), u: undo }[e.key.toLowerCase()];
   if (run) { e.preventDefault(); run(); }

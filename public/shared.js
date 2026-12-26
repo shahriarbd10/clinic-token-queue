@@ -41,11 +41,22 @@ export function alertText(text) {
   $("alert").hidden = !text;
 }
 
+/** A moving part is drawn above everything, so what is scrolled out of its panel must not move: it would cross the page. */
+function inView() {
+  for (const box of document.querySelectorAll(".scroll, .track")) {
+    const b = box.getBoundingClientRect();
+    for (const el of box.querySelectorAll("[style*=view-transition-name]")) {
+      const r = el.getBoundingClientRect();
+      if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) el.style.viewTransitionName = "none";
+    }
+  }
+}
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 /** Draws the page. When people have moved, their tokens travel to the new place (where the browser can do it). */
 export async function draw(render, moved) {
   if (!moved || !document.startViewTransition || still.matches || document.hidden) return render();
-  const t = (moving = document.startViewTransition(render));
+  inView();
+  const t = (moving = document.startViewTransition(() => { render(); inView(); }));
   t.finished.catch(() => {}).finally(() => { if (moving === t) moving = null; });
   t.ready.catch(() => {});
   await t.updateCallbackDone;

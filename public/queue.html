@@ -27,35 +27,37 @@
       <p class="hall-next" id="hall-next"></p>
     </section>
 
-    <section class="mine" aria-label="Your serial">
-      <div id="mine" aria-live="polite"></div>
-      <form id="find">
-        <h2 id="find-title">Find your serial</h2>
-        <fieldset class="types">
-          <legend class="sr">Your booking type</legend>
-          <label><input type="radio" name="type" value="W" checked><span>Walk-in, W</span></label>
-          <label><input type="radio" name="type" value="A"><span>Appointment, A</span></label>
-        </fieldset>
-        <div class="find-row">
-          <label class="sr" for="token">Your number</label>
-          <input id="token" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Your number, for example 4">
-          <button class="primary">Show my wait</button>
+    <div class="info">
+      <section class="mine" aria-label="Your serial">
+        <div id="mine" aria-live="polite"></div>
+        <form id="find">
+          <h2 id="find-title">Find your serial</h2>
+          <fieldset class="types">
+            <legend class="sr">Your booking type</legend>
+            <label><input type="radio" name="type" value="W" checked><span>Walk-in, W</span></label>
+            <label><input type="radio" name="type" value="A"><span>Appointment, A</span></label>
+          </fieldset>
+          <div class="find-row">
+            <label class="sr" for="token">Your number</label>
+            <input id="token" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Your number, for example 4">
+            <button class="primary">Show my wait</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="line" aria-labelledby="line-title">
+        <div class="line-head"><h2 id="line-title">Waiting</h2><p class="hint" id="line-more"></p></div>
+        <div class="scroll" id="line"></div>
+      </section>
+
+      <section class="rule" aria-labelledby="rule-title">
+        <div>
+          <h2 id="rule-title">Why can my place move?</h2>
+          <p id="rule"></p>
         </div>
-      </form>
-    </section>
-
-    <section class="line" aria-labelledby="line-title">
-      <h2 id="line-title">Waiting</h2>
-      <div id="line"></div>
-    </section>
-
-    <section class="rule" aria-labelledby="rule-title">
-      <div>
-        <h2 id="rule-title">Why can my place move?</h2>
-        <p id="rule"></p>
-      </div>
-      <div class="scan" id="scan"></div>
-    </section>
+        <div class="scan" id="scan"></div>
+      </section>
+    </div>
   </main>
 </body>
 </html>
